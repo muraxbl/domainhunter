@@ -40,3 +40,14 @@ def test_parser_factory_selects_io_parser():
 
 def test_parser_factory_defaults_to_generic_parser():
     assert get_parser("com")("No match for domain") is Status.FREE
+
+
+def test_es_whois_message_is_unknown():
+    client = WhoisClient()
+    output = "Este TLD no dispone de servidor whois..."
+
+    with patch.object(client, "query", return_value=output):
+        result = client.check("example.es")
+
+    assert result.status is Status.UNKNOWN
+    assert result.source == "whois"
