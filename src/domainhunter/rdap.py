@@ -6,7 +6,6 @@ import urllib.request
 
 from .bootstrap import lookup
 from .models import DomainResult, Status
-from .provider import AvailabilityProvider
 
 class RDAPClient:
 
