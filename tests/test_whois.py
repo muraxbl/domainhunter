@@ -14,6 +14,23 @@ def test_query():
         assert client.query("google.com") == "hello"
 
 
+def test_query_uses_server_when_provided():
+    client = WhoisClient()
+
+    with patch("domainhunter.whois.subprocess.run") as run:
+        run.return_value.stdout = "hello"
+        run.return_value.stderr = ""
+
+        assert client.query("example.es", server="whois.nic.es") == "hello"
+
+    run.assert_called_once_with(
+        ["whois", "-h", "whois.nic.es", "example.es"],
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+
+
 def test_whois_uses_io_parser_for_io_domains():
     client = WhoisClient()
 
@@ -38,6 +55,10 @@ def test_parser_factory_selects_io_parser():
     assert get_parser("io")("Domain not found.") is Status.FREE
 
 
+def test_parser_factory_selects_es_parser():
+    assert get_parser("es")("Nombre del Dominio: example.es") is Status.TAKEN
+
+
 def test_parser_factory_defaults_to_generic_parser():
     assert get_parser("com")("No match for domain") is Status.FREE
 
@@ -48,6 +69,17 @@ def test_es_whois_message_is_unknown():
 
     with patch.object(client, "query", return_value=output):
         result = client.check("example.es")
+
+    assert result.status is Status.UNKNOWN
+    assert result.source == "whois"
+
+
+def test_es_whois_unauthorized_message_is_unknown():
+    client = WhoisClient()
+    output = "The IP address used to perform the query is not authorised"
+
+    with patch.object(client, "query", return_value=output):
+        result = client.check("example.es", server="whois.nic.es")
 
     assert result.status is Status.UNKNOWN
     assert result.source == "whois"

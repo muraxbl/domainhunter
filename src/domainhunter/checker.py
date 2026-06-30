@@ -4,6 +4,7 @@ from .bootstrap import lookup
 from .models import DomainResult
 from .rdap import RDAPClient
 from .whois import WhoisClient
+from .whois_servers import lookup as lookup_whois_server
 
 
 class AvailabilityChecker:
@@ -20,6 +21,7 @@ class AvailabilityChecker:
         tld = domain.rsplit(".", 1)[1]
 
         if lookup(tld) is None:
-            return self.whois.check(domain)
+            server = lookup_whois_server(tld)
+            return self.whois.check(domain, server=server)
 
         return self.rdap.check(domain)

@@ -7,18 +7,25 @@ from .parsers.factory import get_parser
 
 
 class WhoisClient:
-    def query(self, domain: str) -> str:
+    def query(self, domain: str, server: str | None = None) -> str:
+        command = ["whois"]
+
+        if server is not None:
+            command.extend(["-h", server])
+
+        command.append(domain)
+
         result = subprocess.run(
-            ["whois", domain],
+            command,
             capture_output=True,
             text=True,
             timeout=20,
         )
 
-        return result.stdout
+        return result.stdout + result.stderr
 
-    def check(self, domain: str) -> DomainResult:
-        output = self.query(domain)
+    def check(self, domain: str, server: str | None = None) -> DomainResult:
+        output = self.query(domain, server=server)
         tld = domain.rsplit(".", 1)[1].lower()
         parser = get_parser(tld)
         status = parser(output)

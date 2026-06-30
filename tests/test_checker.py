@@ -51,5 +51,12 @@ def test_checker_delegates_non_rdap_tlds_to_whois(tld):
 
         result = checker.check(f"sercha.{tld}")
 
-        instance.check.assert_called_once_with(f"sercha.{tld}")
+        if tld == "es":
+            instance.check.assert_called_once_with(
+                f"sercha.{tld}",
+                server="whois.nic.es",
+            )
+        else:
+            instance.check.assert_called_once_with(f"sercha.{tld}", server=None)
+
         assert result.source == "whois"
