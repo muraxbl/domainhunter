@@ -88,3 +88,11 @@ def test_checker_returns_unknown_when_bootstrap_download_fails():
     assert result.status is Status.UNKNOWN
     assert result.source == "bootstrap"
     assert result.error == "certificate verify failed"
+
+
+
+def test_checker_passes_configured_executable_to_whois_client():
+    with patch("domainhunter.checker.WhoisClient") as whois_client:
+        AvailabilityChecker(whois_executable="C:/Tools/whois.exe")
+
+    whois_client.assert_called_once_with(executable="C:/Tools/whois.exe")

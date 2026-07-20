@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "domainhunter"
-version = "0.3.2"
+version = "0.3.3"
 description = "Bulk domain availability checker using RDAP and WHOIS"
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import patch
 
 from domainhunter.hunter import DomainHunter
 from domainhunter.models import DomainResult, Status
@@ -52,3 +53,11 @@ def test_hunter_iter_results_reuses_normalized_inputs():
         "second.com",
         "second.es",
     ]
+
+
+
+def test_hunter_passes_configured_executable_to_checker():
+    with patch("domainhunter.hunter.AvailabilityChecker") as checker:
+        DomainHunter(whois_executable="C:/Tools/whois.exe")
+
+    checker.assert_called_once_with(whois_executable="C:/Tools/whois.exe")

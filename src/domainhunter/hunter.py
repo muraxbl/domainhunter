@@ -21,8 +21,8 @@ def normalize_tlds(tlds: list[str]) -> list[str]:
 
 class DomainHunter:
 
-    def __init__(self) -> None:
-        self.checker = AvailabilityChecker()
+    def __init__(self, whois_executable: str | None = None) -> None:
+        self.checker = AvailabilityChecker(whois_executable=whois_executable)
 
     def run(self, filename: str, tlds: list[str]) -> None:
         self.run_names(load_names(filename), tlds)

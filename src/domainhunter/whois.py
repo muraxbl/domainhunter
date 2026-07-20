@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import socket
 import subprocess
+import sys
 
 from .metadata import parse_whois_metadata
 from .models import DomainResult, Status
@@ -14,6 +15,9 @@ PORTABLE_WHOIS_SERVERS = frozenset({"whois.nic.io"})
 
 
 class WhoisClient:
+    def __init__(self, executable: str | None = None) -> None:
+        self.executable = executable
+
     def query_portable(self, domain: str, server: str) -> str:
         chunks: list[bytes] = []
         received = 0
@@ -38,20 +42,24 @@ class WhoisClient:
         return b"".join(chunks).decode("utf-8", errors="replace")
 
     def query(self, domain: str, server: str | None = None) -> str:
-        command = ["whois"]
-
-        if server is not None:
-            command.extend(["-h", server])
-
-        command.append(domain)
+        if self.executable is not None:
+            # Windows WHOIS clients do not share a standard server flag.
+            command = [self.executable, domain]
+        else:
+            command = ["whois"]
+            if server is not None:
+                command.extend(["-h", server])
+            command.append(domain)
 
         try:
-            result = subprocess.run(
-                command,
-                capture_output=True,
-                text=True,
-                timeout=20,
-            )
+            run_options: dict[str, object] = {
+                "capture_output": True,
+                "text": True,
+                "timeout": 20,
+            }
+            if sys.platform == "win32":
+                run_options["creationflags"] = subprocess.CREATE_NO_WINDOW
+            result = subprocess.run(command, **run_options)
         except FileNotFoundError:
             if server not in PORTABLE_WHOIS_SERVERS:
                 raise
@@ -67,7 +75,11 @@ class WhoisClient:
                 domain=domain,
                 status=Status.UNKNOWN,
                 source="whois",
-                error="WHOIS executable not found and no safe fallback is configured",
+                error=(
+                    f"Configured WHOIS executable not found: {self.executable}"
+                    if self.executable
+                    else "WHOIS executable not found and no safe fallback is configured"
+                ),
             )
         except subprocess.TimeoutExpired:
             return DomainResult(

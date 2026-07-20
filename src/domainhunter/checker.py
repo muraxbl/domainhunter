@@ -13,9 +13,9 @@ class AvailabilityChecker:
     Punto de entrada para comprobar dominios.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, whois_executable: str | None = None) -> None:
         self.rdap = RDAPClient()
-        self.whois = WhoisClient()
+        self.whois = WhoisClient(executable=whois_executable)
         self.esnic = EsNicClient()
 
     def check(self, domain: str) -> DomainResult:
