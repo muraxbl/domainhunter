@@ -224,8 +224,9 @@ Windows:
 3. Pulsa **Run workflow**.
 4. Al terminar, descarga el artefacto `DomainHunter-Windows-x64`.
 
-El mismo workflow se ejecuta automáticamente al publicar una etiqueta que
-empiece por `v`, por ejemplo `v0.3.1`.
+Al publicar una etiqueta que empiece por `v`, por ejemplo `v0.3.1`, el workflow
+**Publish release** construye Windows y ambas arquitecturas macOS, y adjunta los
+tres ZIP a una Release permanente.
 
 ### Limitaciones del ejecutable
 
