@@ -8,7 +8,7 @@ python -m pip install ".[build]"
 python -m PyInstaller --noconfirm --clean DomainHunter.spec
 
 $PackageDir = Join-Path $Root "dist/DomainHunter-Windows"
-$ZipPath = Join-Path $Root "dist/DomainHunter-Windows.zip"
+$ZipPath = Join-Path $Root "dist/DomainHunter-Windows-x64.zip"
 
 if (Test-Path $PackageDir) {
     Remove-Item -Recurse -Force $PackageDir
@@ -25,4 +25,4 @@ Copy-Item "THIRD_PARTY_NOTICES.md" $PackageDir
 Compress-Archive -Path "$PackageDir/*" -DestinationPath $ZipPath
 
 Write-Host "Ejecutable: dist/DomainHunter.exe"
-Write-Host "Paquete distribuible: dist/DomainHunter-Windows.zip"
+Write-Host "Paquete distribuible: dist/DomainHunter-Windows-x64.zip"
