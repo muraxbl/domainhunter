@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import json
 import time
-import urllib.request
 from pathlib import Path
 
 from .cache import ensure_cache_dir
+from .network import urlopen
 
 BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json"
 
@@ -16,7 +16,7 @@ CACHE_SECONDS = 60 * 60 * 24 * 7  # 7 días
 
 def _download() -> dict:
 
-    with urllib.request.urlopen(BOOTSTRAP_URL, timeout=20) as r:
+    with urlopen(BOOTSTRAP_URL, timeout=20) as r:
         data = json.load(r)
 
     CACHE_FILE.write_text(json.dumps(data), encoding="utf8")

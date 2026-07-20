@@ -6,6 +6,7 @@ import urllib.parse
 import urllib.request
 
 from .models import DomainResult, Status
+from .network import urlopen
 
 
 ENDPOINT = "https://nic.es/sgnd/dominio/publicBuscarDominios.action"
@@ -29,7 +30,7 @@ class EsNicClient:
         )
 
         try:
-            with urllib.request.urlopen(request, timeout=20) as response:
+            with urlopen(request, timeout=20) as response:
                 encoding = response.headers.get_content_charset() or "utf-8"
                 body = response.read().decode(encoding, errors="replace")
                 status = parse_availability(body, domain)

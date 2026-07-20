@@ -11,7 +11,8 @@ dominios `.es` emplea el buscador HTTPS público de Dominios.es.
 - Clasifica cada dominio como `FREE`, `TAKEN` o `UNKNOWN`.
 - Muestra fecha de alta, fecha de caducidad y registrador cuando la fuente los
   publica.
-- No necesita dependencias Python de terceros durante la ejecución.
+- Usa `certifi` para verificar HTTPS de forma portable, incluso cuando el
+  Python de macOS no encuentra correctamente los certificados del sistema.
 - Incluye soporte específico para la disponibilidad de dominios `.es` sin usar
   el WHOIS autorizado del puerto 43.
 - Incluye una interfaz gráfica de escritorio para cargar o pegar nombres, elegir
@@ -178,6 +179,10 @@ con [Tkinter](https://docs.python.org/3/library/tkinter.html). Permite:
 - consultar disponibilidad, fuente, alta, caducidad, registrador y errores en
   una tabla.
 
+### Descargar el ejecutable sin compilar
+
+La opción más sencilla es abrir la [última versión publicada](https://github.com/muraxbl/domainhunter/releases/latest), descargar `DomainHunter-Windows-x64.zip`, descomprimirlo y ejecutar `DomainHunter.exe`. No requiere Python, pipx ni instalación.
+
 ### Ejecutar la GUI desde Python en Windows
 
 La distribución oficial de Python para Windows incluye Tcl/Tk. Se puede
@@ -220,7 +225,7 @@ Windows:
 4. Al terminar, descarga el artefacto `DomainHunter-Windows-x64`.
 
 El mismo workflow se ejecuta automáticamente al publicar una etiqueta que
-empiece por `v`, por ejemplo `v0.3.0`.
+empiece por `v`, por ejemplo `v0.3.1`.
 
 ### Limitaciones del ejecutable
 
@@ -230,6 +235,29 @@ mostrará como `UNKNOWN` con el detalle `WHOIS executable not found`.
 
 El ejecutable no está firmado digitalmente. Windows SmartScreen podría mostrar
 una advertencia al abrir una compilación descargada por primera vez.
+
+## Aplicación standalone para macOS
+
+La versión `0.3.1` produce dos aplicaciones nativas independientes:
+
+- `DomainHunter-macOS-Apple-Silicon.zip` para equipos M1, M2, M3, M4 y posteriores;
+- `DomainHunter-macOS-Intel.zip` para Mac con procesador Intel.
+
+Ambas están disponibles en la [última versión publicada](https://github.com/muraxbl/domainhunter/releases/latest). Descomprime el archivo adecuado y abre `DomainHunter.app`; no requiere Python ni pipx.
+
+Para compilarla localmente en el mismo Mac:
+
+```bash
+./scripts/build-macos.sh
+```
+
+El script detecta `arm64` o Intel, genera `dist/DomainHunter.app` y crea el ZIP correspondiente. PyInstaller no permite generar de forma fiable una aplicación macOS desde Windows o Linux.
+
+Las aplicaciones automáticas llevan firma ad hoc, pero no están notarizadas con una cuenta Apple Developer. La primera vez puede ser necesario hacer clic derecho sobre `DomainHunter.app`, elegir **Abrir** y confirmar. La firma/notarización oficial puede añadirse más adelante si se dispone de certificados de Apple Developer.
+
+## Redistribución
+
+Los ZIP de Windows y macOS pueden redistribuirse. Conserva juntos el ejecutable o la aplicación, `LICENSE` y `THIRD_PARTY_NOTICES.md` para respetar la licencia MIT de DomainHunter y los avisos de los componentes incluidos.
 
 ## Desarrollo
 
