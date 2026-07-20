@@ -7,12 +7,14 @@ name = "domainhunter"
 version = "0.2.0"
 description = "Bulk domain availability checker using RDAP and WHOIS"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = []
 keywords = ["domains", "rdap", "whois", "availability", "cli"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",

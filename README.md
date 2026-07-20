@@ -168,3 +168,7 @@ intentarlo más tarde cuando aparezcan errores temporales o límites de uso.
 
 DomainHunter está en desarrollo activo. Los resultados dependen de la calidad y
 disponibilidad de los servicios externos consultados.
+
+## Licencia
+
+DomainHunter se distribuye bajo la [licencia MIT](LICENSE). Puedes usarlo, copiarlo, modificarlo y redistribuirlo, siempre que conserves el aviso de copyright y la licencia.
