@@ -2,19 +2,20 @@ from __future__ import annotations
 
 import json
 import urllib.error
-import urllib.request
 
 from .bootstrap import lookup
 from .metadata import normalize_date
 from .models import DomainResult, Status
+from .network import urlopen
 
 class RDAPClient:
 
-    def check(self, domain: str) -> DomainResult:
+    def check(self, domain: str, server: str | None = None) -> DomainResult:
 
         tld = domain.rsplit(".", 1)[1]
 
-        server = lookup(tld)
+        if server is None:
+            server = lookup(tld)
 
         if server is None:
             return DomainResult(
@@ -28,7 +29,7 @@ class RDAPClient:
 
         try:
 
-            with urllib.request.urlopen(url, timeout=20) as response:
+            with urlopen(url, timeout=20) as response:
 
                 payload = json.loads(response.read())
                 metadata = parse_metadata(payload)

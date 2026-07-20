@@ -40,12 +40,13 @@ jobs:
           Copy-Item dist/DomainHunter.exe dist/DomainHunter-Windows/
           Copy-Item README.md dist/DomainHunter-Windows/
           Copy-Item LICENSE dist/DomainHunter-Windows/
-          Compress-Archive -Path dist/DomainHunter-Windows/* -DestinationPath dist/DomainHunter-Windows.zip
+          Copy-Item THIRD_PARTY_NOTICES.md dist/DomainHunter-Windows/
+          Compress-Archive -Path dist/DomainHunter-Windows/* -DestinationPath dist/DomainHunter-Windows-x64.zip
 
       - name: Upload Windows package
         uses: actions/upload-artifact@v7
         with:
           name: DomainHunter-Windows-x64
-          path: dist/DomainHunter-Windows.zip
+          path: dist/DomainHunter-Windows-x64.zip
           if-no-files-found: error
           retention-days: 30

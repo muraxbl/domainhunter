@@ -26,7 +26,10 @@ def test_checker_delegates_rdap_tlds_to_rdap(tld):
 
         result = checker.check(f"sercha.{tld}")
 
-        instance.check.assert_called_once_with(f"sercha.{tld}")
+        instance.check.assert_called_once_with(
+            f"sercha.{tld}",
+            server="https://rdap.example",
+        )
 
         assert result.status is Status.FREE
         assert result.domain == f"sercha.{tld}"
@@ -72,3 +75,14 @@ def test_checker_delegates_es_to_https_registry_client():
 
     instance.check.assert_called_once_with("sercha.es")
     assert result.source == "nic.es-https"
+
+def test_checker_returns_unknown_when_bootstrap_download_fails():
+    with patch(
+        "domainhunter.checker.lookup",
+        side_effect=OSError("certificate verify failed"),
+    ):
+        result = AvailabilityChecker().check("sercha.com")
+
+    assert result.status is Status.UNKNOWN
+    assert result.source == "bootstrap"
+    assert result.error == "certificate verify failed"

@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "domainhunter"
-version = "0.3.0"
+version = "0.3.1"
 description = "Bulk domain availability checker using RDAP and WHOIS"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["certifi>=2024.8.30"]
 keywords = ["domains", "rdap", "whois", "availability", "cli"]
 classifiers = [
     "Development Status :: 3 - Alpha",
