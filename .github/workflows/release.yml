@@ -115,5 +115,6 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" release-assets/*.zip --verify-tag --generate-notes --title "DomainHunter ${GITHUB_REF_NAME#v}"
