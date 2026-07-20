@@ -1,8 +1,22 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 from .checker import AvailabilityChecker
 from .input import load_names
-from .models import Status
+from .models import DomainResult, Status
+
+
+def normalize_names(names: list[str]) -> list[str]:
+    return [name.strip().lower() for name in names if name.strip()]
+
+
+def normalize_tlds(tlds: list[str]) -> list[str]:
+    return [
+        tld.strip().lower().removeprefix(".")
+        for tld in tlds
+        if tld.strip().removeprefix(".")
+    ]
 
 
 class DomainHunter:
@@ -13,49 +27,42 @@ class DomainHunter:
     def run(self, filename: str, tlds: list[str]) -> None:
         self.run_names(load_names(filename), tlds)
 
-    def run_names(self, names: list[str], tlds: list[str]) -> None:
-        names = [
-            name.strip().lower()
-            for name in names
-            if name.strip()
-        ]
-        tlds = [
-            tld.strip().lower().removeprefix(".")
-            for tld in tlds
-            if tld.strip()
-        ]
+    def iter_results(
+        self,
+        names: list[str],
+        tlds: list[str],
+    ) -> Iterator[DomainResult]:
+        for name in normalize_names(names):
+            for tld in normalize_tlds(tlds):
+                yield self.checker.check(f"{name}.{tld}")
 
+    def run_names(self, names: list[str], tlds: list[str]) -> None:
         free = 0
         taken = 0
         unknown = 0
 
-        for name in names:
+        for result in self.iter_results(names, tlds):
+            if result.status is Status.FREE:
+                icon = "🟢"
+                free += 1
 
-            for tld in tlds:
+            elif result.status is Status.TAKEN:
+                icon = "🔴"
+                taken += 1
 
-                result = self.checker.check(f"{name}.{tld}")
+            else:
+                icon = "🟡"
+                unknown += 1
 
-                if result.status is Status.FREE:
-                    icon = "🟢"
-                    free += 1
-
-                elif result.status is Status.TAKEN:
-                    icon = "🔴"
-                    taken += 1
-
-                else:
-                    icon = "🟡"
-                    unknown += 1
-
-                print(
-                    f"{icon} "
-                    f"{result.domain:<35}"
-                    f"{result.status.value:<8}"
-                    f"{result.source:<14}"
-                    f"alta={result.registered_at or '-':<10} "
-                    f"caduca={result.expires_at or '-':<10}"
-                    + (f" registrador={result.registrar}" if result.registrar else "")
-                )
+            print(
+                f"{icon} "
+                f"{result.domain:<35}"
+                f"{result.status.value:<8}"
+                f"{result.source:<14}"
+                f"alta={result.registered_at or '-':<10} "
+                f"caduca={result.expires_at or '-':<10}"
+                + (f" registrador={result.registrar}" if result.registrar else "")
+            )
 
         print()
         print("-" * 60)

@@ -3,7 +3,7 @@ from __future__ import annotations
 import subprocess
 
 from .metadata import parse_whois_metadata
-from .models import DomainResult
+from .models import DomainResult, Status
 from .parsers.factory import get_parser
 
 
@@ -26,7 +26,23 @@ class WhoisClient:
         return result.stdout + result.stderr
 
     def check(self, domain: str, server: str | None = None) -> DomainResult:
-        output = self.query(domain, server=server)
+        try:
+            output = self.query(domain, server=server)
+        except FileNotFoundError:
+            return DomainResult(
+                domain=domain,
+                status=Status.UNKNOWN,
+                source="whois",
+                error="WHOIS executable not found",
+            )
+        except subprocess.TimeoutExpired:
+            return DomainResult(
+                domain=domain,
+                status=Status.UNKNOWN,
+                source="whois",
+                error="WHOIS query timed out",
+            )
+
         tld = domain.rsplit(".", 1)[1].lower()
         parser = get_parser(tld)
         status = parser(output)
