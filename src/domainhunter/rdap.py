@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import urllib.error
+import urllib.request
 
 from .bootstrap import lookup
 from .metadata import normalize_date
@@ -26,10 +27,14 @@ class RDAPClient:
             )
 
         url = f"{server}/domain/{domain}"
+        request = urllib.request.Request(
+            url,
+            headers={"Accept": "application/rdap+json, application/json"},
+        )
 
         try:
 
-            with urlopen(url, timeout=20) as response:
+            with urlopen(request, timeout=20) as response:
 
                 payload = json.loads(response.read())
                 metadata = parse_metadata(payload)

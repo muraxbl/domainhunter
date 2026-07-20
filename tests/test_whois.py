@@ -1,5 +1,6 @@
+import socket
 import subprocess
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from domainhunter.models import Status
 from domainhunter.parsers.factory import get_parser
@@ -94,7 +95,7 @@ def test_missing_whois_executable_is_unknown():
 
     assert result.status is Status.UNKNOWN
     assert result.source == "whois"
-    assert result.error == "WHOIS executable not found"
+    assert result.error == "WHOIS executable not found and no safe fallback is configured"
 
 
 def test_whois_timeout_is_unknown():
@@ -110,3 +111,92 @@ def test_whois_timeout_is_unknown():
     assert result.status is Status.UNKNOWN
     assert result.source == "whois"
     assert result.error == "WHOIS query timed out"
+
+
+def test_missing_external_whois_uses_safe_portable_fallback():
+    client = WhoisClient()
+
+    with (
+        patch("domainhunter.whois.subprocess.run", side_effect=FileNotFoundError),
+        patch.object(
+            client, "query_portable", return_value="Domain not found."
+        ) as portable,
+    ):
+        output = client.query("example.io", server="whois.nic.io")
+
+    assert output == "Domain not found."
+    portable.assert_called_once_with("example.io", "whois.nic.io")
+
+
+def test_portable_fallback_is_not_used_for_unlisted_server():
+    client = WhoisClient()
+
+    with (
+        patch("domainhunter.whois.subprocess.run", side_effect=FileNotFoundError),
+        patch.object(client, "query_portable") as portable,
+    ):
+        result = client.check("example.test", server="whois.example.test")
+
+    assert result.status is Status.UNKNOWN
+    assert result.error == (
+        "WHOIS executable not found and no safe fallback is configured"
+    )
+    portable.assert_not_called()
+
+
+def test_portable_query_uses_fixed_port_timeout_and_response_limit():
+    client = WhoisClient()
+    connection = MagicMock()
+    connection.recv.side_effect = [b"Domain not found.", b""]
+    context = MagicMock()
+    context.__enter__.return_value = connection
+
+    with patch("domainhunter.whois.socket.create_connection", return_value=context) as create:
+        output = client.query_portable("example.io", "whois.nic.io")
+
+    assert output == "Domain not found."
+    create.assert_called_once_with(("whois.nic.io", 43), timeout=20)
+    connection.settimeout.assert_called_once_with(20)
+    connection.sendall.assert_called_once_with(b"example.io\r\n")
+
+
+def test_portable_timeout_is_unknown():
+    client = WhoisClient()
+
+    with patch.object(client, "query", side_effect=socket.timeout):
+        result = client.check("example.io", server="whois.nic.io")
+
+    assert result.status is Status.UNKNOWN
+    assert result.error == "WHOIS fallback query timed out"
+
+
+def test_portable_query_rejects_control_characters_before_connecting():
+    client = WhoisClient()
+
+    with (
+        patch("domainhunter.whois.subprocess.run", side_effect=FileNotFoundError),
+        patch("domainhunter.whois.socket.create_connection") as create,
+    ):
+        result = client.check(
+            "example.io\r\nHELP", server="whois.nic.io"
+        )
+
+    assert result.status is Status.UNKNOWN
+    assert result.error == "Invalid domain for WHOIS fallback"
+    create.assert_not_called()
+
+
+def test_es_is_excluded_from_portable_port_43_fallback():
+    client = WhoisClient()
+
+    with (
+        patch("domainhunter.whois.subprocess.run", side_effect=FileNotFoundError),
+        patch.object(client, "query_portable") as portable,
+    ):
+        result = client.check("example.es", server="whois.nic.es")
+
+    assert result.status is Status.UNKNOWN
+    assert result.error == (
+        "WHOIS executable not found and no safe fallback is configured"
+    )
+    portable.assert_not_called()

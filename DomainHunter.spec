@@ -54,7 +54,7 @@ if sys.platform == "darwin":
         bundle_identifier="com.muraxbl.domainhunter",
         info_plist={
             "CFBundleDisplayName": "DomainHunter",
-            "CFBundleShortVersionString": "0.3.1",
+            "CFBundleShortVersionString": "0.3.2",
             "NSHighResolutionCapable": True,
         },
     )

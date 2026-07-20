@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from domainhunter.network import tls_context, urlopen
+from domainhunter.network import USER_AGENT, tls_context, urlopen
 
 
 def setup_function():
@@ -34,8 +34,24 @@ def test_urlopen_uses_verified_context():
     ):
         urlopen("https://example.test", timeout=20)
 
-    opener.assert_called_once_with(
-        "https://example.test",
-        timeout=20,
-        context=context,
+    request = opener.call_args.args[0]
+    assert request.full_url == "https://example.test"
+    assert dict((key.casefold(), value) for key, value in request.header_items())[
+        "user-agent"
+    ] == USER_AGENT
+    assert opener.call_args.kwargs == {"timeout": 20, "context": context}
+
+
+def test_urlopen_preserves_an_explicit_user_agent():
+    import urllib.request
+
+    request = urllib.request.Request(
+        "https://example.test", headers={"User-Agent": "Custom/1"}
     )
+
+    with patch("domainhunter.network.urllib.request.urlopen") as opener:
+        urlopen(request, timeout=20)
+
+    sent = opener.call_args.args[0]
+    headers = dict((key.casefold(), value) for key, value in sent.header_items())
+    assert headers["user-agent"] == "Custom/1"

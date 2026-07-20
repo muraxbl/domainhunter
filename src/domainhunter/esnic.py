@@ -6,7 +6,7 @@ import urllib.parse
 import urllib.request
 
 from .models import DomainResult, Status
-from .network import urlopen
+from .network import USER_AGENT, urlopen
 
 
 ENDPOINT = "https://nic.es/sgnd/dominio/publicBuscarDominios.action"
@@ -26,7 +26,7 @@ class EsNicClient:
         )
         request = urllib.request.Request(
             f"{ENDPOINT}?{query}",
-            headers={"User-Agent": "DomainHunter/0.1 (+bulk availability checker)"},
+            headers={"User-Agent": USER_AGENT},
         )
 
         try:

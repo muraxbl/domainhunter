@@ -1,4 +1,7 @@
-from domainhunter.rdap import parse_metadata
+from unittest.mock import MagicMock, patch
+
+from domainhunter.models import Status
+from domainhunter.rdap import RDAPClient, parse_metadata
 
 
 def test_parse_rdap_metadata():
@@ -35,3 +38,22 @@ def test_parse_rdap_metadata_handles_invalid_payload():
         "updated_at": None,
         "registrar": None,
     }
+
+
+def test_rdap_request_declares_json_media_types():
+    response = MagicMock()
+    response.read.return_value = b"{}"
+    response.status = 200
+    context = MagicMock()
+    context.__enter__.return_value = response
+
+    with patch("domainhunter.rdap.urlopen", return_value=context) as opener:
+        result = RDAPClient().check(
+            "example.org", server="https://rdap.example/rdap"
+        )
+
+    request = opener.call_args.args[0]
+    headers = dict((key.casefold(), value) for key, value in request.header_items())
+    assert request.full_url == "https://rdap.example/rdap/domain/example.org"
+    assert headers["accept"] == "application/rdap+json, application/json"
+    assert result.status is Status.TAKEN
