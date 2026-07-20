@@ -1,5 +1,6 @@
 import socket
 import subprocess
+import sys
 from unittest.mock import MagicMock, patch
 
 from domainhunter.models import Status
@@ -25,13 +26,56 @@ def test_query_uses_server_when_provided():
 
         assert client.query("example.es", server="whois.nic.es") == "hello"
 
+    expected_options = {
+        "capture_output": True,
+        "text": True,
+        "timeout": 20,
+    }
+    if sys.platform == "win32":
+        expected_options["creationflags"] = subprocess.CREATE_NO_WINDOW
     run.assert_called_once_with(
         ["whois", "-h", "whois.nic.es", "example.es"],
+        **expected_options,
+    )
+
+
+
+def test_configured_windows_executable_uses_plain_domain_query():
+    client = WhoisClient(executable="C:/Tools/whois.exe")
+
+    with (
+        patch("domainhunter.whois.sys.platform", "win32"),
+        patch(
+            "domainhunter.whois.subprocess.CREATE_NO_WINDOW",
+            134217728,
+            create=True,
+        ),
+        patch("domainhunter.whois.subprocess.run") as run,
+    ):
+        run.return_value.stdout = "hello"
+        run.return_value.stderr = ""
+
+        assert client.query("example.io", server="whois.nic.io") == "hello"
+
+    run.assert_called_once_with(
+        ["C:/Tools/whois.exe", "example.io"],
         capture_output=True,
         text=True,
         timeout=20,
+        creationflags=134217728,
     )
 
+
+def test_missing_configured_executable_reports_its_path():
+    client = WhoisClient(executable="C:/Missing/whois.exe")
+
+    with patch("domainhunter.whois.subprocess.run", side_effect=FileNotFoundError):
+        result = client.check("example.test", server="whois.example.test")
+
+    assert result.status is Status.UNKNOWN
+    assert result.error == (
+        "Configured WHOIS executable not found: C:/Missing/whois.exe"
+    )
 
 def test_whois_uses_io_parser_for_io_domains():
     client = WhoisClient()

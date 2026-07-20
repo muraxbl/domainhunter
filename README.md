@@ -227,16 +227,30 @@ Windows:
 3. Pulsa **Run workflow**.
 4. Al terminar, descarga el artefacto `DomainHunter-Windows-x64`.
 
-Al publicar una etiqueta que empiece por `v`, por ejemplo `v0.3.2`, el workflow
+Al publicar una etiqueta que empiece por `v`, por ejemplo `v0.3.3`, el workflow
 **Publish release** construye Windows y ambas arquitecturas macOS, y adjunta los
 tres ZIP a una Release permanente.
+
+### Configurar un cliente WHOIS en Windows
+
+La aplicación Windows incluye una pestaña **Configuración** que permite indicar
+la ruta de un cliente `whois.exe` instalado por el usuario:
+
+1. Abre **Configuración**.
+2. Pulsa **Examinar…** y selecciona `whois.exe`.
+3. Pulsa **Guardar**.
+
+La ruta se conserva en `%APPDATA%\DomainHunter\config.json`. El ejecutable
+seleccionado se usa para TLD sin RDAP antes del fallback integrado. El botón
+**Usar automático** elimina la ruta configurada. Selecciona únicamente un
+`whois.exe` obtenido de una fuente de confianza.
 
 ### Limitaciones del ejecutable
 
 Windows no incluye el comando externo `whois`. DomainHunter usa RDAP como
 fuente principal, mantiene la consulta HTTPS específica para `.es` y, solo
 cuando falta `whois`, puede usar un fallback TCP limitado a servidores incluidos
-expresamente en la aplicación. La versión `0.3.2` incluye `whois.nic.io` para
+expresamente en la aplicación. La versión `0.3.3` incluye `whois.nic.io` para
 `.io`.
 
 El fallback fija el puerto 43, un timeout y un límite de respuesta; no descubre
@@ -249,7 +263,7 @@ una advertencia al abrir una compilación descargada por primera vez.
 
 ## Aplicación standalone para macOS
 
-La versión `0.3.2` produce dos aplicaciones nativas independientes:
+La versión `0.3.3` produce dos aplicaciones nativas independientes:
 
 - `DomainHunter-macOS-Apple-Silicon.zip` para equipos M1, M2, M3, M4 y posteriores;
 - `DomainHunter-macOS-Intel.zip` para Mac con procesador Intel.
