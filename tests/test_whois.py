@@ -1,5 +1,6 @@
 import socket
 import subprocess
+import sys
 from unittest.mock import MagicMock, patch
 
 from domainhunter.models import Status
@@ -25,11 +26,16 @@ def test_query_uses_server_when_provided():
 
         assert client.query("example.es", server="whois.nic.es") == "hello"
 
+    expected_options = {
+        "capture_output": True,
+        "text": True,
+        "timeout": 20,
+    }
+    if sys.platform == "win32":
+        expected_options["creationflags"] = subprocess.CREATE_NO_WINDOW
     run.assert_called_once_with(
         ["whois", "-h", "whois.nic.es", "example.es"],
-        capture_output=True,
-        text=True,
-        timeout=20,
+        **expected_options,
     )
 
 
