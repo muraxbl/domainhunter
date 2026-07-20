@@ -4,9 +4,33 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "domainhunter"
-version = "0.1.0"
-description = "Bulk domain availability checker"
+version = "0.2.0"
+description = "Bulk domain availability checker using RDAP and WHOIS"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
+dependencies = []
+keywords = ["domains", "rdap", "whois", "availability", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: Name Service (DNS)",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/muraxbl/domainhunter"
+Repository = "https://github.com/muraxbl/domainhunter.git"
+Issues = "https://github.com/muraxbl/domainhunter/issues"
 
 [project.scripts]
 domainhunter = "domainhunter.cli:main"

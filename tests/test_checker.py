@@ -32,7 +32,7 @@ def test_checker_delegates_rdap_tlds_to_rdap(tld):
         assert result.domain == f"sercha.{tld}"
 
 
-@pytest.mark.parametrize("tld", ["io", "es"])
+@pytest.mark.parametrize("tld", ["io"])
 def test_checker_delegates_non_rdap_tlds_to_whois(tld):
     fake_result = DomainResult(
         domain=f"sercha.{tld}",
@@ -51,12 +51,24 @@ def test_checker_delegates_non_rdap_tlds_to_whois(tld):
 
         result = checker.check(f"sercha.{tld}")
 
-        if tld == "es":
-            instance.check.assert_called_once_with(
-                f"sercha.{tld}",
-                server="whois.nic.es",
-            )
-        else:
-            instance.check.assert_called_once_with(f"sercha.{tld}", server=None)
+        instance.check.assert_called_once_with(f"sercha.{tld}", server=None)
 
         assert result.source == "whois"
+
+
+def test_checker_delegates_es_to_https_registry_client():
+    fake_result = DomainResult(
+        domain="sercha.es",
+        status=Status.TAKEN,
+        source="nic.es-https",
+    )
+
+    with patch("domainhunter.checker.EsNicClient") as MockEsNic:
+        instance = MockEsNic.return_value
+        instance.check.return_value = fake_result
+
+        checker = AvailabilityChecker()
+        result = checker.check("sercha.es")
+
+    instance.check.assert_called_once_with("sercha.es")
+    assert result.source == "nic.es-https"

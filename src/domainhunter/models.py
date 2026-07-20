@@ -15,6 +15,10 @@ class DomainResult:
     domain: str
     status: Status
     source: str
+    registered_at: str | None = None
+    expires_at: str | None = None
+    updated_at: str | None = None
+    registrar: str | None = None
     http_status: int | None = None
     elapsed_ms: int | None = None
     cached: bool = False

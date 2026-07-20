@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 
+from .metadata import parse_whois_metadata
 from .models import DomainResult
 from .parsers.factory import get_parser
 
@@ -29,9 +30,11 @@ class WhoisClient:
         tld = domain.rsplit(".", 1)[1].lower()
         parser = get_parser(tld)
         status = parser(output)
+        metadata = parse_whois_metadata(output)
 
         return DomainResult(
             domain=domain,
             status=status,
             source="whois",
+            **metadata,
         )
