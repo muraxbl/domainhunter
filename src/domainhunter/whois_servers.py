@@ -2,6 +2,7 @@ from __future__ import annotations
 
 WHOIS_SERVERS = {
     "es": "whois.nic.es",
+    "io": "whois.nic.io",
 }
 
 

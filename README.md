@@ -21,10 +21,13 @@ dominios `.es` emplea el buscador HTTPS público de Dominios.es.
 ## Requisitos
 
 - Python 3.11 o posterior.
-- Acceso a Internet para las consultas RDAP y HTTPS.
-- El programa `whois` del sistema para TLD que no ofrecen RDAP.
+- Acceso a Internet para las consultas RDAP, HTTPS y, cuando sea necesario,
+  WHOIS TCP por el puerto 43.
+- El programa `whois` del sistema es opcional y se prefiere cuando está
+  disponible. Si no existe, DomainHunter solo usa su fallback TCP para
+  servidores incluidos expresamente en la aplicación, actualmente `.io`.
 
-En Debian o Ubuntu se puede instalar WHOIS con:
+En Debian o Ubuntu se puede instalar el cliente WHOIS opcional con:
 
 ```bash
 sudo apt update
@@ -224,22 +227,29 @@ Windows:
 3. Pulsa **Run workflow**.
 4. Al terminar, descarga el artefacto `DomainHunter-Windows-x64`.
 
-Al publicar una etiqueta que empiece por `v`, por ejemplo `v0.3.1`, el workflow
+Al publicar una etiqueta que empiece por `v`, por ejemplo `v0.3.2`, el workflow
 **Publish release** construye Windows y ambas arquitecturas macOS, y adjunta los
 tres ZIP a una Release permanente.
 
 ### Limitaciones del ejecutable
 
-Windows no incluye el comando externo `whois`. Los TLD con RDAP y la consulta
-HTTPS de `.es` funcionan sin él; un TLD que dependa exclusivamente de WHOIS se
-mostrará como `UNKNOWN` con el detalle `WHOIS executable not found`.
+Windows no incluye el comando externo `whois`. DomainHunter usa RDAP como
+fuente principal, mantiene la consulta HTTPS específica para `.es` y, solo
+cuando falta `whois`, puede usar un fallback TCP limitado a servidores incluidos
+expresamente en la aplicación. La versión `0.3.2` incluye `whois.nic.io` para
+`.io`.
+
+El fallback fija el puerto 43, un timeout y un límite de respuesta; no descubre
+ni sigue servidores arbitrarios. Si la red bloquea el puerto 43 o no existe un
+servidor permitido para el TLD, el resultado será `UNKNOWN` con el motivo, nunca
+`FREE`.
 
 El ejecutable no está firmado digitalmente. Windows SmartScreen podría mostrar
 una advertencia al abrir una compilación descargada por primera vez.
 
 ## Aplicación standalone para macOS
 
-La versión `0.3.1` produce dos aplicaciones nativas independientes:
+La versión `0.3.2` produce dos aplicaciones nativas independientes:
 
 - `DomainHunter-macOS-Apple-Silicon.zip` para equipos M1, M2, M3, M4 y posteriores;
 - `DomainHunter-macOS-Intel.zip` para Mac con procesador Intel.
