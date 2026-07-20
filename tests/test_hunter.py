@@ -38,3 +38,17 @@ def test_hunter_accepts_names_directly(capsys):
     output = capsys.readouterr().out
     assert "example.com" in output
     assert "second.com" in output
+
+
+def test_hunter_iter_results_reuses_normalized_inputs():
+    hunter = DomainHunter()
+    hunter.checker = FakeChecker()
+
+    results = list(hunter.iter_results([" Example ", "SECOND"], [".COM", " es "]))
+
+    assert [result.domain for result in results] == [
+        "example.com",
+        "example.es",
+        "second.com",
+        "second.es",
+    ]

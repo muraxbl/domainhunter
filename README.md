@@ -14,6 +14,8 @@ dominios `.es` emplea el buscador HTTPS público de Dominios.es.
 - No necesita dependencias Python de terceros durante la ejecución.
 - Incluye soporte específico para la disponibilidad de dominios `.es` sin usar
   el WHOIS autorizado del puerto 43.
+- Incluye una interfaz gráfica de escritorio para cargar o pegar nombres, elegir
+  extensiones y consultar los resultados en una tabla.
 
 ## Requisitos
 
@@ -62,6 +64,40 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install git+https://github.com/muraxbl/domainhunter.git
 ```
+
+## Instalación desde una carpeta descargada
+
+Si ya has descargado y descomprimido el proyecto, abre una terminal dentro de
+la carpeta que contiene `pyproject.toml` e instala esa copia local:
+
+```bash
+cd ruta/a/domainhunter
+python3 -m pipx install .
+```
+
+En Windows:
+
+```powershell
+cd C:\ruta\a\domainhunter
+py -m pipx install .
+```
+
+Si DomainHunter ya estaba instalado con `pipx` y quieres sustituirlo por los
+archivos de esa carpeta:
+
+```bash
+python3 -m pipx install --force .
+```
+
+Para desarrollo, el modo editable refleja los cambios del código sin tener que
+reinstalar después de cada modificación:
+
+```bash
+python3 -m pipx install --editable .
+```
+
+Tras la instalación estarán disponibles tanto `domainhunter` como
+`domainhunter-gui`.
 
 ## Uso
 
@@ -132,13 +168,68 @@ se muestran como `-`.
 
 ## Aplicación de escritorio para Windows
 
-La versión `0.2.0` incluye únicamente el CLI. El mismo núcleo puede utilizarse
-en una GUI pequeña con Tkinter y distribuirse como `.exe` mediante PyInstaller.
-Ese ejecutable debe generarse en Windows.
+Desde la versión `0.3.0`, DomainHunter incluye una interfaz gráfica construida
+con [Tkinter](https://docs.python.org/3/library/tkinter.html). Permite:
 
-Antes de publicar una versión Windows autocontenida habrá que reemplazar o
-empaquetar el comando externo `whois`, que Windows no instala de serie. Los TLD
-consultados por RDAP y la comprobación HTTPS de `.es` no tienen esa dependencia.
+- elegir un archivo de texto o pegar nombres directamente;
+- seleccionar `.com`, `.net`, `.org`, `.es`, `.io`, `.dev` y `.app`;
+- escribir extensiones adicionales;
+- ejecutar las consultas sin bloquear la ventana;
+- consultar disponibilidad, fuente, alta, caducidad, registrador y errores en
+  una tabla.
+
+### Ejecutar la GUI desde Python en Windows
+
+La distribución oficial de Python para Windows incluye Tcl/Tk. Se puede
+comprobar con `py -m tkinter`; debería abrir una pequeña ventana de prueba.
+Después de clonar el repositorio:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install --upgrade pip
+.venv\Scripts\python -m pip install .
+.venv\Scripts\domainhunter-gui.exe
+```
+
+### Generar `DomainHunter.exe` localmente
+
+[PyInstaller](https://pyinstaller.org/en/stable/usage.html) no realiza
+compilación cruzada: el ejecutable Windows debe construirse en Windows. El
+repositorio incluye un script que instala la herramienta, genera un único
+`.exe` sin consola y crea un ZIP con el ejecutable, el README y la licencia:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build-windows.ps1
+```
+
+Los resultados quedan en:
+
+```text
+dist/DomainHunter.exe
+dist/DomainHunter-Windows.zip
+```
+
+### Generar el ejecutable en GitHub Actions
+
+El workflow **Windows executable** permite compilar sin disponer de un equipo
+Windows:
+
+1. Abre la pestaña **Actions** del repositorio.
+2. Selecciona **Windows executable**.
+3. Pulsa **Run workflow**.
+4. Al terminar, descarga el artefacto `DomainHunter-Windows-x64`.
+
+El mismo workflow se ejecuta automáticamente al publicar una etiqueta que
+empiece por `v`, por ejemplo `v0.3.0`.
+
+### Limitaciones del ejecutable
+
+Windows no incluye el comando externo `whois`. Los TLD con RDAP y la consulta
+HTTPS de `.es` funcionan sin él; un TLD que dependa exclusivamente de WHOIS se
+mostrará como `UNKNOWN` con el detalle `WHOIS executable not found`.
+
+El ejecutable no está firmado digitalmente. Windows SmartScreen podría mostrar
+una advertencia al abrir una compilación descargada por primera vez.
 
 ## Desarrollo
 
@@ -155,8 +246,8 @@ python -m pip install -e ".[dev]"
 pytest -q
 ```
 
-El proyecto usa una estructura `src/`; el punto de entrada del ejecutable es
-`domainhunter.cli:main`.
+El proyecto usa una estructura `src/`; los puntos de entrada son
+`domainhunter.cli:main` para la CLI y `domainhunter.gui:main` para la GUI.
 
 ## Uso responsable
 

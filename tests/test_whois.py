@@ -1,3 +1,4 @@
+import subprocess
 from unittest.mock import patch
 
 from domainhunter.models import Status
@@ -83,3 +84,29 @@ def test_es_whois_unauthorized_message_is_unknown():
 
     assert result.status is Status.UNKNOWN
     assert result.source == "whois"
+
+
+def test_missing_whois_executable_is_unknown():
+    client = WhoisClient()
+
+    with patch.object(client, "query", side_effect=FileNotFoundError):
+        result = client.check("example.test")
+
+    assert result.status is Status.UNKNOWN
+    assert result.source == "whois"
+    assert result.error == "WHOIS executable not found"
+
+
+def test_whois_timeout_is_unknown():
+    client = WhoisClient()
+
+    with patch.object(
+        client,
+        "query",
+        side_effect=subprocess.TimeoutExpired(["whois"], 20),
+    ):
+        result = client.check("example.test")
+
+    assert result.status is Status.UNKNOWN
+    assert result.source == "whois"
+    assert result.error == "WHOIS query timed out"
