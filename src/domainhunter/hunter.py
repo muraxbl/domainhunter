@@ -11,8 +11,19 @@ class DomainHunter:
         self.checker = AvailabilityChecker()
 
     def run(self, filename: str, tlds: list[str]) -> None:
+        self.run_names(load_names(filename), tlds)
 
-        names = load_names(filename)
+    def run_names(self, names: list[str], tlds: list[str]) -> None:
+        names = [
+            name.strip().lower()
+            for name in names
+            if name.strip()
+        ]
+        tlds = [
+            tld.strip().lower().removeprefix(".")
+            for tld in tlds
+            if tld.strip()
+        ]
 
         free = 0
         taken = 0
@@ -40,7 +51,10 @@ class DomainHunter:
                     f"{icon} "
                     f"{result.domain:<35}"
                     f"{result.status.value:<8}"
-                    f"{result.source}"
+                    f"{result.source:<14}"
+                    f"alta={result.registered_at or '-':<10} "
+                    f"caduca={result.expires_at or '-':<10}"
+                    + (f" registrador={result.registrar}" if result.registrar else "")
                 )
 
         print()
